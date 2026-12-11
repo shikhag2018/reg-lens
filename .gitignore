@@ -8,6 +8,7 @@ wheels/
 data/processed/
 # Virtual environments
 .venv
+.env
 
 # Downloaded source documents (re-create with scripts/download_eu_regs.py)
 data/raw/**/*.pdf
