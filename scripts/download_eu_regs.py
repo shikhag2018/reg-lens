@@ -5,10 +5,10 @@ Each file is named by the act's official document date so the folder sorts chron
 
     data/raw/eu_banking/<YYYY-MM-DD>_<SHORT-NAME>_<CELEX>.pdf
 
-The PDFs are then sorted into with_images/ (formulas drawn as images, scans) and
-without_images/ (text only, apart from the Official Journal header emblem). Files already
-in either subfolder are reused; newly downloaded ones land in data/raw/eu_banking/ itself
-until sorted. A manifest.json in data/raw/eu_banking/ records each file's path, title,
+Each PDF is then sorted automatically (scripts/sort_pdfs.py) into with_images/
+(formulas drawn as images, tables, scans) or without_images/ (text only, apart from the Official
+Journal header emblem). Files already in either subfolder are reused and not moved.
+A manifest.json in data/raw/eu_banking/ records each file's path, title,
 CELEX, date and source URL for ingestion.
 
 Usage:
@@ -26,6 +26,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+from sort_pdfs import place_pdf  # scripts/sort_pdfs.py (same folder as this script)
 
 OUT_DIR = Path(__file__).resolve().parents[1] / "data" / "raw" / "eu_banking"
 SPARQL = "https://publications.europa.eu/webapi/rdf/sparql"
@@ -212,10 +214,13 @@ def main() -> int:
                 download_pdf(info["pdf_urls"], dest)
                 status = "downloaded"
                 time.sleep(0.5)  # be polite to the server
+            # New downloads land in OUT_DIR itself: move them into with_images/ or
+            # without_images/ now, so manifest.json records the final path.
+            dest = place_pdf(dest, OUT_DIR)
         except Exception as e:  # noqa: BLE001 - report and continue with the rest
             failures.append((celex, short, str(e)))
             continue
-        print(f"[{status:>10}] {filename}  ({dest.stat().st_size / 1e6:.1f} MB)")
+        print(f"[{status:>10}] {dest.parent.name}/{filename}  ({dest.stat().st_size / 1e6:.1f} MB)")
         manifest.append(
             {
                 "filename": filename,

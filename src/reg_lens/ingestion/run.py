@@ -1,6 +1,6 @@
 """Run the whole ingest for every law: extract -> clean -> chunk -> save.
 
-Run from the project root:  uv run python -m reg_lens.embeddings.run
+Run from the project root:  uv run python -m reg_lens.ingestion.run
 Each step reuses the function from its own module; nothing is written to
 data/processed here, the pages and chunks go straight to Postgres.
 """
@@ -10,9 +10,9 @@ from pathlib import Path
 
 from reg_lens.chunking.chunk import Chunk, chunk_document
 from reg_lens.db import engine
-from reg_lens.embeddings.save import save_document
 from reg_lens.ingestion.clean import clean_page
 from reg_lens.ingestion.extract import Document, extract_pdf, find_pdfs
+from reg_lens.ingestion.save import save_document
 
 
 def build_chunks(doc_info: Document, pdf_path: Path) -> list[Chunk]:
